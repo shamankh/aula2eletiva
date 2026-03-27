@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce - Aula 2 (Norte)</title>
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --fase1-color: #16a085;
+            --fase2-color: #2980b9;
+            --fase3-color: #d35400; 
+            --fase4-color: #8e44ad; 
+            --bg-color: #f4fbf7;
+            --text-color: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .tela { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 900px; }
+        .tela.ativa { display: flex; }
+
+        header { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 2.5em; margin-bottom: 5px; }
+        .progress-badge { display: inline-block; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 1.1em; }
+        .instructions { background-color: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; font-size: 1.1em; margin-bottom: 20px; width: 100%; }
+
+        button, .btn { background-color: var(--primary-color); color: white; border: none; padding: 12px 30px; font-size: 1.1em; border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.2s, transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.2); text-decoration: none; }
+        button:hover, .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* MENU */
+        #tela-menu h1 { color: var(--primary-color); font-size: 3em; }
+        .menu-box { background: white; padding: 40px; border-radius: 15px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); }
+        .menu-box p { font-size: 1.2em; color: #7f8c8d; margin-bottom: 30px; line-height: 1.5; }
+
+        /* FASE 1 & 2 */
+        #tela-fase1 h1 { color: var(--fase1-color); }
+        .basket-container { background: #fff; border: 4px solid var(--fase1-color); border-radius: 20px; width: 100%; max-width: 500px; min-height: 150px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: 20px; margin-bottom: 20px; position: relative;}
+        .basket-container::before { content: "Cesto da Amazônia"; position: absolute; top: -15px; background: var(--bg-color); padding: 0 10px; color: var(--fase1-color); font-weight: bold; font-size: 1.2em;}
+        .basket-container.drag-over { background: #e8f8f5; transform: scale(1.02); }
+        .f1-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; width: 100%; }
+        .f1-item { background: var(--fase1-color); color: white; padding: 12px 20px; border-radius: 30px; cursor: grab; font-weight: bold; user-select: none; box-shadow: 0 4px 6px rgba(0,0,0,0.2); font-size: 1.1em;}
+        .basket-container .f1-item { margin: 5px; cursor: default; }
+
+        #tela-fase2 h1 { color: var(--fase2-color); }
+        .f2-container { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 600px; }
+        .f2-slot { display: flex; align-items: center; gap: 15px; background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        .f2-number { background: var(--fase2-color); color: white; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 1.2em; flex-shrink: 0;}
+        .f2-dropzone { flex-grow: 1; border: 2px dashed #bdc3c7; border-radius: 8px; min-height: 50px; display: flex; align-items: center; justify-content: center; padding: 10px; transition: background 0.3s;}
+        .f2-dropzone.drag-over { background: #ebf5fb; border-color: var(--fase2-color); }
+        .f2-pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 30px; background: rgba(255,255,255,0.6); padding: 20px; border-radius: 10px;}
+        .f2-piece { background: white; color: var(--text-color); border: 2px solid var(--fase2-color); padding: 12px 20px; border-radius: 8px; cursor: grab; font-size: 1.1em; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        .f2-dropzone .f2-piece { border: none; background: transparent; box-shadow: none; cursor: default; padding: 0; margin: 0;}
+
+        /* FASE 3: MATEMÁTICA AVANÇADA (9º ANO) */
+        #tela-fase3 h1 { color: var(--fase3-color); }
+        #f3-badge { background-color: var(--fase3-color); }
+        .f3-board { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; width: 100%; margin-top: 20px;}
+        .recipe-card { background: #fff; border-radius: 15px; padding: 25px; width: 350px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .recipe-card h2 { text-align: center; color: var(--fase3-color); border-bottom: 2px dashed #bdc3c7; padding-bottom: 10px; margin-top:0; font-size: 1.4em;}
+        .ingredient-line { display: flex; align-items: center; margin: 15px 0; font-size: 1.1em; }
+        .original-text { background: #ecf0f1; padding: 8px 12px; border-radius: 5px; font-weight: bold; color: #34495e; text-align: center; width: 100%; box-sizing: border-box;}
+        /* Input ajustado para permitir decimais no HTML (step="any") */
+        .math-input { width: 70px; padding: 8px; font-size: 1.1em; border: 2px solid var(--fase3-color); border-radius: 5px; margin-right: 10px; text-align: center; font-weight: bold; outline: none; transition: border-color 0.3s; }
+        .math-input:focus { border-color: #e67e22; }
+        .unit-text { font-size: 1em; color: #2c3e50; }
+
+        /* FASE 4: PORTUGUÊS */
+        #tela-fase4 h1 { color: var(--fase4-color); }
+        #f4-badge { background-color: var(--fase4-color); }
+        .text-board { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); max-width: 700px; width: 100%; font-size: 1.5em; line-height: 1.8; text-align: center; border-left: 8px solid var(--fase4-color); min-height: 150px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;}
+        .interactive-word { display: inline-block; cursor: pointer; padding: 4px 10px; border-radius: 6px; border: 2px dotted #bdc3c7; transition: all 0.2s; margin: 5px; background-color: #f9f9f9; user-select: none;}
+        .interactive-word:hover { background-color: #e8daef; border-color: var(--fase4-color); }
+        .interactive-word.found { background: var(--fase4-color); color: white; border-color: var(--fase4-color); font-weight: bold; pointer-events: none; }
+        .verb-counter { font-size: 1.2em; font-weight: bold; color: var(--fase4-color); margin-top: 20px; background: #fff; padding: 10px 20px; border-radius: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+
+        /* MODAL E RODAPÉ */
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 999; }
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: left; z-index: 1000; border-top: 8px solid var(--primary-color); max-width: 500px; width: 90%; }
+        .modal h2 { margin-top: 0; text-align: center; }
+        .modal p { line-height: 1.5; font-size: 1.1em; color: #34495e; }
+        .modal-btn-container { text-align: center; margin-top: 20px; }
+        
+        footer { margin-top: auto; padding: 20px; text-align: center; font-size: 0.9em; color: #7f8c8d; width: 100%; }
+        footer a { color: var(--primary-color); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="tela-menu" class="tela ativa">
+        <div class="menu-box">
+            <h1>Aula 2: Região Norte 🌳</h1>
+            <p>Descubra a influência da floresta nos ingredientes, organize as etapas, enfrente desafios matemáticos do 9º ano e domine os verbos nas receitas!</p>
+            <button onclick="mudarTela('tela-fase1')" style="font-size: 1.3em; padding: 15px 40px;">Iniciar Atividade</button>
+        </div>
+    </div>
+
+    <div id="tela-fase1" class="tela">
+        <header>
+            <h1>Colheita na Floresta 🌿</h1>
+            <div class="instructions"><strong>Missão:</strong> Arraste APENAS os ingredientes nativos da <strong>Região Norte</strong> para dentro do cesto.</div>
+        </header>
+        <div class="basket-container" id="f1-cesto"></div>
+        <div class="f1-items">
+            <div class="f1-item" draggable="true" data-norte="sim" data-nome="Cupuaçu">Cupuaçu</div>
+            <div class="f1-item" draggable="true" data-norte="nao" data-nome="Pinhão">Pinhão (Sul)</div>
+            <div class="f1-item" draggable="true" data-norte="sim" data-nome="Mandioca">Mandioca / Macaxeira</div>
+            <div class="f1-item" draggable="true" data-norte="nao" data-nome="Pequi">Pequi (Centro-Oeste)</div>
+            <div class="f1-item" draggable="true" data-norte="sim" data-nome="Castanha">Castanha-do-Pará</div>
+        </div>
+    </div>
+
+    <div id="tela-fase2" class="tela">
+        <header>
+            <h1>A Lógica da Tapioca 🍳</h1>
+            <div class="instructions"><strong>Missão:</strong> A ordem do preparo altera o resultado! Arraste os passos da Tapioca para a sequência cronológica correta (1 a 4).</div>
+        </header>
+        <div class="f2-container">
+            <div class="f2-slot"><div class="f2-number">1</div><div class="f2-dropzone" data-step="1"></div></div>
+            <div class="f2-slot"><div class="f2-number">2</div><div class="f2-dropzone" data-step="2"></div></div>
+            <div class="f2-slot"><div class="f2-number">3</div><div class="f2-dropzone" data-step="3"></div></div>
+            <div class="f2-slot"><div class="f2-number">4</div><div class="f2-dropzone" data-step="4"></div></div>
+        </div>
+        <div class="f2-pieces">
+            <div class="f2-piece" draggable="true" data-step="3">Coloque o recheio de coco e leite condensado</div>
+            <div class="f2-piece" draggable="true" data-step="1">Aqueça a frigideira no fogo</div>
+            <div class="f2-piece" draggable="true" data-step="4">Dobre a massa ao meio e sirva</div>
+            <div class="f2-piece" draggable="true" data-step="2">Espalhe a massa de mandioca na frigideira</div>
+        </div>
+    </div>
+
+    <div id="tela-fase3" class="tela">
+        <header>
+            <h1>Cálculos na Cozinha ⚖️</h1>
+            <div class="progress-badge" id="f3-badge">Desafio 1 de 10</div>
+            <div class="instructions" id="f3-instrucao"></div>
+        </header>
+        <div class="f3-board">
+            <div class="recipe-card">
+                <h2>Receita Original</h2>
+                <div id="f3-ing-orig"></div>
+            </div>
+            <div class="recipe-card" style="border: 3px solid var(--fase3-color);">
+                <h2 id="f3-titulo-alvo"></h2>
+                <div id="f3-ing-alvo"></div>
+            </div>
+        </div>
+        <button class="btn" onclick="f3Verificar()" style="margin-top: 30px; background: var(--fase3-color); font-size: 1.2em;">Validar Proporção!</button>
+    </div>
+
+    <div id="tela-fase4" class="tela">
+        <header>
+            <h1>Verbos da Floresta 📖</h1>
+            <div class="progress-badge" id="f4-badge">Frase 1 de 10</div>
+            <div class="instructions"><strong>Missão:</strong> Leia o trecho da receita nortista. Encontre e clique em todos os <strong>VERBOS DE AÇÃO</strong> (palavras que indicam uma instrução).</div>
+        </header>
+        <div class="text-board" id="f4-board"></div>
+        <div class="verb-counter" id="f4-contador">Verbos encontrados: 0 de X</div>
+    </div>
+
+    <div class="overlay" id="global-overlay"></div>
+    <div class="modal" id="global-modal">
+        <h2 id="modal-titulo"></h2>
+        <div id="modal-conteudo"></div>
+        <div class="modal-btn-container"><button id="modal-btn" class="btn"></button></div>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>
+        Prof. Me. Christopher De Andrade Cardoso | <a href="https://www.youtube.com/@razoesfilosoficas" target="_blank">Canal Razões Filosóficas</a>
+    </footer>
+
+    <script>
+        // --- NAVEGAÇÃO SPA E MODAL ---
+        function mudarTela(idTela) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(idTela).classList.add('ativa');
+            window.scrollTo(0, 0);
+        }
+        function abrirModal(tit, cont, btnTxt, cor, acao) {
+            document.getElementById('modal-titulo').innerText = tit;
+            document.getElementById('modal-titulo').style.color = cor;
+            document.getElementById('global-modal').style.borderTopColor = cor;
+            document.getElementById('modal-conteudo').innerHTML = cont;
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = btnTxt; btn.style.backgroundColor = cor;
+            btn.onclick = () => { fecharModal(); if(acao) acao(); };
+            document.getElementById('global-overlay').style.display = 'block';
+            document.getElementById('global-modal').style.display = 'block';
+        }
+        function fecharModal() {
+            document.getElementById('global-overlay').style.display = 'none';
+            document.getElementById('global-modal').style.display = 'none';
+        }
+
+        // --- DRAG & DROP GERAL ---
+        let itemDrag = null;
+        document.addEventListener('dragstart', e => { if(e.target.draggable) { itemDrag = e.target; e.target.style.opacity = '0.5'; } });
+        document.addEventListener('dragend', e => { if(e.target.draggable) { itemDrag = null; e.target.style.opacity = '1'; } });
+
+        // --- FASE 1 ---
+        let f1Acertos = 0;
+        const cesto = document.getElementById('f1-cesto');
+        cesto.addEventListener('dragover', e => { e.preventDefault(); cesto.classList.add('drag-over'); });
+        cesto.addEventListener('dragleave', () => cesto.classList.remove('drag-over'));
+        cesto.addEventListener('drop', e => {
+            e.preventDefault(); cesto.classList.remove('drag-over');
+            if (!itemDrag || !itemDrag.classList.contains('f1-item')) return;
+            if (itemDrag.dataset.norte === "sim") {
+                cesto.appendChild(itemDrag); itemDrag.draggable = false; itemDrag.style.backgroundColor = '#1abc9c'; f1Acertos++;
+                abrirModal("Correto!", "<p>Esse ingrediente é da nossa rica biodiversidade amazônica!</p>", "Continuar", "var(--fase1-color)", () => {
+                    if(f1Acertos === 3) abrirModal("Cesto Cheio! 🧺", "<p>Ótimo! Agora vamos preparar a receita.</p>", "Ir para Fase 2", "var(--fase1-color)", () => mudarTela('tela-fase2'));
+                });
+            } else {
+                itemDrag.style.backgroundColor = '#e74c3c'; setTimeout(() => itemDrag.style.backgroundColor = 'var(--fase1-color)', 500);
+            }
+        });
+
+        // --- FASE 2 ---
+        let f2Acertos = 0;
+        document.querySelectorAll('.f2-dropzone').forEach(zone => {
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+            zone.addEventListener('drop', e => {
+                e.preventDefault(); zone.classList.remove('drag-over');
+                if (!itemDrag || !itemDrag.classList.contains('f2-piece')) return;
+                if (itemDrag.dataset.step === zone.dataset.step) {
+                    zone.appendChild(itemDrag); itemDrag.draggable = false; f2Acertos++;
+                    if(f2Acertos === 4) abrirModal("Ordem Perfeita! 👨‍🍳", "<p>Você entendeu que as receitas precisam seguir uma ordem cronológica para funcionarem.</p>", "Iniciar Desafios de Matemática", "var(--fase2-color)", () => { mudarTela('tela-fase3'); f3Carregar(); });
+                } else {
+                    itemDrag.style.border = '2px solid #e74c3c'; itemDrag.style.color = '#e74c3c';
+                    setTimeout(() => { itemDrag.style.border = '2px solid var(--fase2-color)'; itemDrag.style.color = 'var(--text-color)'; }, 500);
+                }
+            });
+        });
+
+        // --- FASE 3: MATEMÁTICA (9º ANO - ESTRUTURA REVISADA) ---
+        const f3Desafios = [
+            { 
+                titulo: "Regra de Três Simples", inst: "A receita original serve <strong>4 pessoas</strong>. Calcule a proporção exata para servir <strong>10 pessoas</strong>.", alvo: "Pedido: 10 Pessoas", 
+                ing: [{ orig: "4 colheres de goma", un: "colher(es)", exp: 10 }, { orig: "200 ml de leite de coco", un: "ml", exp: 500 }, { orig: "2 colheres de açúcar", un: "colher(es)", exp: 5 }] 
+            },
+            { 
+                titulo: "Decimais na Cozinha", inst: "A receita rende muito. Faça apenas a <strong>METADE (÷2)</strong>. <em>Dica: use ponto para decimais (ex: 1.5).</em>", alvo: "Pedido: Metade", 
+                ing: [{ orig: "3 xícaras de farinha", un: "xícara(s)", exp: 1.5 }, { orig: "5 colheres de manteiga", un: "colher(es)", exp: 2.5 }, { orig: "1 colher de sal", un: "colher(es)", exp: 0.5 }] 
+            },
+            { 
+                titulo: "Acréscimo Percentual", inst: "A encomenda aumentou! Adicione <strong>20% a mais</strong> na produção de cada ingrediente.", alvo: "Pedido: +20%", 
+                ing: [{ orig: "500 gramas de polpa", un: "gramas", exp: 600 }, { orig: "5 latas de creme", un: "lata(s)", exp: 6 }, { orig: "10 colheres de açúcar", un: "colher(es)", exp: 12 }] 
+            },
+            { 
+                titulo: "Fração de Rendimento", inst: "O cliente quer apenas <strong>3/4 (três quartos)</strong> da receita original do bolo.", alvo: "Pedido: 3/4 da Receita", 
+                ing: [{ orig: "400 gramas de macaxeira", un: "gramas", exp: 300 }, { orig: "8 colheres de manteiga", un: "colher(es)", exp: 6 }, { orig: "4 ovos", un: "ovo(s)", exp: 3 }] 
+            },
+            { 
+                titulo: "Conversão de Unidades", inst: "Multiplique a receita por <strong>5 (x5)</strong> e responda fazendo a conversão para <strong>Quilos (kg) e Litros (L)</strong>.", alvo: "Pedido: x5 (Atenção à Unidade)", 
+                ing: [{ orig: "200 gramas de castanha", un: "Kg", exp: 1 }, { orig: "300 ml de leite", un: "Litro(s)", exp: 1.5 }] 
+            },
+            { 
+                titulo: "Redução Percentual (Fit)", inst: "Vamos fazer uma versão mais saudável. Reduza a quantidade de açúcar e manteiga em <strong>30%</strong>.", alvo: "Pedido: -30% (Fit)", 
+                ing: [{ orig: "200 gramas de açúcar", un: "gramas", exp: 140 }, { orig: "10 colheres de manteiga", un: "colher(es)", exp: 7 }] 
+            },
+            { 
+                titulo: "Proporção Quebrada", inst: "A receita é para <strong>3 pessoas</strong>, mas a mesa tem <strong>8 convidados</strong>. Calcule a regra de três.", alvo: "Pedido: 8 Pessoas", 
+                ing: [{ orig: "3 xícaras de tapioca", un: "xícara(s)", exp: 8 }, { orig: "150 ml de água", un: "ml", exp: 400 }, { orig: "6 ovos", un: "ovo(s)", exp: 16 }] 
+            },
+            { 
+                titulo: "Cálculo de Porção", inst: "Uma receita rende <strong>15 doces</strong>. Precisamos de exatos <strong>60 doces</strong> para a festa.", alvo: "Pedido: 60 Doces", 
+                ing: [{ orig: "2.5 xícaras de açúcar", un: "xícara(s)", exp: 10 }, { orig: "150 gramas de buriti", un: "gramas", exp: 600 }] 
+            },
+            { 
+                titulo: "Aumento de 150%", inst: "Sucesso de vendas! Precisamos aumentar a produção da sobremesa em <strong>150%</strong> (multiplicar por 2.5).", alvo: "Pedido: +150%", 
+                ing: [{ orig: "2 latas de condensado", un: "lata(s)", exp: 5 }, { orig: "400 ml de suco de cupuaçu", un: "ml", exp: 1000 }] 
+            },
+            { 
+                titulo: "Desafio Final (Mestre)", inst: "A receita original atende <strong>5 pessoas</strong>. O evento terá <strong>12 convidados</strong>. Qual a quantidade exata?", alvo: "Pedido Final: 12 Pessoas", 
+                ing: [{ orig: "5 bananas da terra", un: "banana(s)", exp: 12 }, { orig: "250 gramas de açúcar", un: "gramas", exp: 600 }, { orig: "500 ml de leite", un: "ml", exp: 1200 }] 
+            }
+        ];
+
+        let f3Atual = 0;
+        function f3Carregar() {
+            const d = f3Desafios[f3Atual];
+            document.getElementById('f3-badge').innerText = `Desafio ${f3Atual + 1} de 10`;
+            document.getElementById('f3-instrucao').innerHTML = `<strong>${d.titulo}:</strong> ${d.inst}`;
+            document.getElementById('f3-titulo-alvo').innerText = d.alvo;
+
+            let origHTML = ''; let alvoHTML = '';
+            d.ing.forEach((ing) => {
+                origHTML += `<div class="ingredient-line"><div class="original-text">${ing.orig}</div></div>`;
+                // Usando type="number" step="any" para permitir números quebrados (ex: 1.5)
+                alvoHTML += `<div class="ingredient-line"><input type="number" step="any" class="math-input f3-input" data-exp="${ing.exp}" placeholder="?"> <span class="unit-text">${ing.un}</span></div>`;
+            });
+            document.getElementById('f3-ing-orig').innerHTML = origHTML;
+            document.getElementById('f3-ing-alvo').innerHTML = alvoHTML;
+        }
+
+        function f3Verificar() {
+            const inputs = document.querySelectorAll('.f3-input');
+            let correto = true; let vazio = false;
+            
+            inputs.forEach(inp => {
+                if(inp.value === "") { vazio = true; return; }
+                // Usando parseFloat para lidar com casas decimais (1.5, 2.5 etc)
+                let valorDigitado = parseFloat(inp.value);
+                let valorEsperado = parseFloat(inp.dataset.exp);
+                
+                if(valorDigitado !== valorEsperado) correto = false;
+            });
+
+            if (vazio) return abrirModal("Atenção! 🛑", "<p>Preencha todas as quantidades antes de validar o cálculo.</p>", "Voltar", "#e74c3c");
+
+            if (correto) {
+                if(f3Atual === 9) {
+                    abrirModal("Matemática Mestra! 🏆", "<p>Você venceu os 10 desafios do 9º ano! Aplicou regra de três, conversão de unidades, frações e porcentagens com perfeição.</p>", "Ir para 10 Fases de Português", "var(--fase3-color)", () => { mudarTela('tela-fase4'); f4Carregar(); });
+                } else {
+                    abrirModal("Cálculo Exato! 📈", "<p>A proporção matemática está perfeita. Vamos para o próximo desafio.</p>", "Avançar", "#2ecc71", () => { f3Atual++; f3Carregar(); });
+                }
+            } else {
+                abrirModal("Erro na Proporção! 🚨", "<p>Lembre-se: na cozinha (e na matemática), a proporção precisa ser exata. Revise seus cálculos (cuidado com decimais e conversão de unidades) e tente de novo.</p>", "Corrigir", "#e74c3c");
+            }
+        }
+
+        // --- FASE 4: PORTUGUÊS (10 NÍVEIS) ---
+        const f4Desafios = [
+            { words: ["Primeiro,", "lave", "bem", "os", "frutos", "de", "açaí."], verbs: [1] },
+            { words: ["Depois,", "amoleça", "o", "cupuaçu", "em", "água", "morna."], verbs: [1] },
+            { words: ["Em", "seguida,", "amasse", "tudo", "para", "extrair", "a", "polpa."], verbs: [2, 5] },
+            { words: ["Descasque", "a", "mandioca", "e", "rale", "em", "uma", "tigela."], verbs: [0, 4] },
+            { words: ["Misture", "a", "goma", "com", "uma", "pitada", "de", "sal", "e", "reserve."], verbs: [0, 9] },
+            { words: ["Espalhe", "a", "massa", "na", "frigideira", "e", "espere", "aquecer."], verbs: [0, 6, 7] },
+            { words: ["Vire", "a", "tapioca", "quando", "as", "bordas", "começarem", "a", "soltar."], verbs: [0, 6, 8] },
+            { words: ["Adicione", "o", "recheio", "de", "castanha", "e", "dobre", "ao", "meio."], verbs: [0, 6] },
+            { words: ["Cozinhe", "o", "doce", "em", "fogo", "baixo", "até", "engrossar."], verbs: [0, 7] },
+            { words: ["Sirva", "a", "sobremesa", "fria", "e", "decore", "com", "castanhas-do-pará."], verbs: [0, 5] }
+        ];
+
+        let f4Atual = 0;
+        let f4VerbosEncontrados = 0;
+        let f4TotalVerbos = 0;
+
+        function f4Carregar() {
+            f4VerbosEncontrados = 0;
+            const d = f4Desafios[f4Atual];
+            f4TotalVerbos = d.verbs.length;
+            
+            document.getElementById('f4-badge').innerText = `Frase ${f4Atual + 1} de 10`;
+            document.getElementById('f4-contador').innerText = `Verbos encontrados: 0 de ${f4TotalVerbos}`;
+            
+            let html = "";
+            d.words.forEach((word, index) => {
+                let isVerb = d.verbs.includes(index) ? "true" : "false";
+                html += `<span class="interactive-word" data-isverb="${isVerb}" onclick="f4Checar(this)">${word}</span> `;
+            });
+            document.getElementById('f4-board').innerHTML = html;
+        }
+
+        window.f4Checar = function(element) {
+            if(element.classList.contains('found')) return; 
+
+            if (element.dataset.isverb === 'true') {
+                element.classList.add('found');
+                f4VerbosEncontrados++;
+                document.getElementById('f4-contador').innerText = `Verbos encontrados: ${f4VerbosEncontrados} de ${f4TotalVerbos}`;
+                
+                if(f4VerbosEncontrados === f4TotalVerbos) {
+                    setTimeout(() => {
+                        if(f4Atual === 9) {
+                            abrirModal("Parabéns, Professor! 🎉", "<p>Você encontrou todos os verbos de ação! Eles são essenciais para estruturar as instruções no Gênero Textual Receita.</p><p>A Expedição da Aula 2 foi concluída com sucesso supremo.</p>", "Finalizar Aula 2", "var(--fase4-color)", () => location.reload());
+                        } else {
+                            abrirModal("Boa! 📖", "<p>Você encontrou todos os verbos dessa instrução. Vamos para a próxima frase.</p>", "Avançar", "var(--fase4-color)", () => { f4Atual++; f4Carregar(); });
+                        }
+                    }, 500);
+                }
+            } else {
+                element.style.backgroundColor = '#e74c3c'; element.style.color = 'white'; element.style.borderColor = '#e74c3c';
+                setTimeout(() => { element.style.backgroundColor = ''; element.style.color = ''; element.style.borderColor = ''; }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
